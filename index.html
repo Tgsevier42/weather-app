@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>Cookeville Weather</title>
+    
+    <link rel="apple-touch-icon" href="images/home-screen-icon.png">
+
+    <link rel="icon" type="image/png" href="images/home-screen-icon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background-color: #212529; /* bg-dark from your class examples */
+            display: flex;
+            align-items: center;
+        }
+        .weather-card {
+            border-radius: 20px;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+        .location-panel {
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2.5rem;
+        }
+        .condition-icon {
+            font-size: 5rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-7">
+            
+            <div class="card weather-card">
+                <div class="row g-0">
+                    <div class="col-12 col-sm-5 location-panel text-center">
+                        <i class="bi bi-geo-alt-fill text-danger fs-1"></i>
+                        <h2 class="fw-bold mt-2">Cookeville</h2>
+                        <p class="text-muted">Tennessee</p>
+                    </div>
+
+                    <div class="col-12 col-sm-7 p-4 bg-white">
+                        <h5 class="text-secondary small fw-bold text-uppercase mb-4">Current Conditions</h5>
+                        
+                        <div class="text-center mb-4">
+                            <i id="imgCondition" class="bi bi-cloud-sun condition-icon text-secondary"></i>
+                            <h3 id="lblCondition" class="fw-bold">Fetching...</h3>
+                        </div>
+
+                        <div class="row text-center border-top pt-3">
+                            <div class="col-6 border-end">
+                                <i class="bi bi-thermometer-half text-warning fs-3"></i>
+                                <div class="small text-muted">Temp</div>
+                                <div id="lblTemp" class="fs-4 fw-bold">--°F</div>
+                            </div>
+                            <div class="col-6">
+                                <i class="bi bi-droplet-fill text-primary fs-3"></i>
+                                <div class="small text-muted">Humidity</div>
+                                <div id="lblHumidity" class="fs-4 fw-bold">--%</div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary w-100 mt-4 py-2 fw-bold" id="btnRefresh">
+                            <i class="bi bi-arrow-repeat"></i> Update Weather
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-4 text-center text-white-50 small">
+                Data courtesy of <a href="https://open-meteo.com/" target="_blank" class="text-info text-decoration-none">Open-Meteo.com</a>
+            </footer>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Specific URL for Cookeville from your instructions
+    const strWeatherApi = "https://api.open-meteo.com/v1/forecast?latitude=36.1627&longitude=-85.5016&current=temperature_2m,relative_humidity_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FChicago";
+
+    function getUpdate() {
+        // Fetch logic using the structure from your class notes
+        fetch(strWeatherApi)
+            .then(res => res.json())
+            .then(objData => {
+                // Pulling variables from the API object
+                let decTemp = Number(objData.current.temperature_2m);
+                let intHumid = Number(objData.current.relative_humidity_2m);
+                let intWeatherCode = objData.current.weather_code;
+
+                // Update the text labels using .toFixed(1) for cleaner temperature
+                document.querySelector("#lblTemp").innerText = decTemp.toFixed(1) + "°F";
+                document.querySelector("#lblHumidity").innerText = intHumid + "%";
+
+                // Mapping Weather Codes to Bootstrap Icons (The 'Visual Indicator' requirement)
+                let iconTag = document.querySelector("#imgCondition");
+                let textTag = document.querySelector("#lblCondition");
+
+                if (intWeatherCode == 0) {
+                    iconTag.className = "bi bi-sun-fill text-warning condition-icon";
+                    textTag.innerText = "Clear Skies";
+                } else if (intWeatherCode <= 3) {
+                    iconTag.className = "bi bi-cloud-sun-fill text-secondary condition-icon";
+                    textTag.innerText = "Partly Cloudy";
+                } else if (intWeatherCode >= 51 && intWeatherCode <= 67) {
+                    iconTag.className = "bi bi-cloud-rain-fill text-primary condition-icon";
+                    textTag.innerText = "Rainy";
+                } else if (intWeatherCode >= 71) {
+                    iconTag.className = "bi bi-snow text-info condition-icon";
+                    textTag.innerText = "Snowy";
+                } else {
+                    iconTag.className = "bi bi-cloud-fill text-secondary condition-icon";
+                    textTag.innerText = "Overcast";
+                }
+            })
+            .catch(err => {
+                console.error("Fetch Error:", err);
+                document.querySelector("#lblCondition").innerText = "Error Loading";
+            });
+    }
+
+    // Refresh button listener matching your class calculator style
+    document.querySelector("#btnRefresh").addEventListener("click", function() {
+        document.querySelector("#lblCondition").innerText = "Refreshing...";
+        getUpdate();
+    });
+
+    // Run once on page load
+    getUpdate();
+</script>
+
+</body>
+</html>
